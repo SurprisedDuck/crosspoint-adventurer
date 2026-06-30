@@ -53,6 +53,15 @@ python fontconvert.py notosans_8_regular 8 \
   ../builtinFonts/source/NotoSansHebrew/NotoSansHebrew-Regular.ttf \
   --additional-intervals 0x05D0,0x05EA > ../builtinFonts/notosans_8_regular.h
 
+MEDIEVALSHARP_FONT_SIZES=(18 28)
+for size in ${MEDIEVALSHARP_FONT_SIZES[@]}; do
+  font_name="medievalsharp_${size}_regular"
+  font_path="../builtinFonts/source/MedievalSharp/MedievalSharp-Regular.ttf"
+  output_path="../builtinFonts/${font_name}.h"
+  python fontconvert.py $font_name $size $font_path --2bit --compress --pnum > $output_path
+  echo "Generated $output_path"
+done
+
 echo ""
 echo "Running compression verification..."
 python verify_compression.py ../builtinFonts/

@@ -1,0 +1,205 @@
+#include "AdventurerTheme.h"
+
+#include <GfxRenderer.h>
+#include <HalGPIO.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <string>
+
+#include "CrossPointSettings.h"
+#include "components/UITheme.h"
+#include "components/icons/book.h"
+#include "components/icons/d20.h"
+#include "components/icons/folder.h"
+#include "components/icons/library.h"
+#include "components/icons/recent.h"
+#include "components/icons/settings2.h"
+#include "components/icons/transfer.h"
+#include "fontIds.h"
+
+namespace {
+// All home-menu icons are 32x32 (matches BookIcon, FolderIcon, ... and DiceIcon).
+constexpr int menuIconSize = 32;
+constexpr int iconTextGap = 12;
+
+// Maps the logical icon to its 32x32 bitmap. Only the icons that can appear in
+// the home menu are handled; anything else falls through to no icon.
+const uint8_t* adventurerMenuIcon(UIIcon icon) {
+  switch (icon) {
+    case UIIcon::Folder:
+      return FolderIcon;
+    case UIIcon::Recent:
+      return RecentIcon;
+    case UIIcon::Transfer:
+      return TransferIcon;
+    case UIIcon::Settings:
+      return Settings2Icon;
+    case UIIcon::Library:
+      return LibraryIcon;
+    case UIIcon::Book:
+      return BookIcon;
+    case UIIcon::Dice:
+      return DiceIcon;
+    default:
+      return nullptr;
+  }
+}
+}  // namespace
+
+void AdventurerTheme::fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const {
+  const bool charging = gpio.isUsbConnected();
+  const int maxFillWidth = rect.width - 5;
+  const int fillHeight = rect.height - 4;
+  if (maxFillWidth <= 0 || fillHeight <= 0) {
+    return;
+  }
+
+  if (charging) {
+    // Solid fill when charging so the lightning bolt stays visible.
+    renderer.fillRect(rect.x + 2, rect.y + 2, maxFillWidth, fillHeight);
+    drawBatteryLightningBolt(renderer, rect.x + 4, rect.y + 2);
+    return;
+  }
+
+  // Proportional fill drawn as up to 3 chunky segments with 1px gaps.
+  int filledWidth = percentage * maxFillWidth / 100;
+  if (filledWidth < 1 && percentage > 0) {
+    filledWidth = 1;
+  }
+  if (filledWidth > maxFillWidth) {
+    filledWidth = maxFillWidth;
+  }
+
+  constexpr int kSegments = 3;
+  const int segGap = 1;
+  const int segWidth = std::max(1, (maxFillWidth - segGap * (kSegments - 1)) / kSegments);
+  int drawn = 0;
+  int x = rect.x + 2;
+  for (int s = 0; s < kSegments && drawn < filledWidth; ++s) {
+    int w = std::min(segWidth, filledWidth - drawn);
+    if (w <= 0) {
+      break;
+    }
+    renderer.fillRect(x, rect.y + 2, w, fillHeight);
+    drawn += w;
+    x += segWidth + segGap;
+  }
+}
+
+void AdventurerTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const char* title,
+                                 const char* subtitle) const {
+  // --- Battery (copied verbatim from BaseTheme::drawHeader) ---
+  // Hide last battery draw
+  constexpr int maxBatteryWidth = 80;
+  renderer.fillRect(rect.x + rect.width - maxBatteryWidth, rect.y + 5, maxBatteryWidth,
+                    AdventurerMetrics::values.batteryHeight + 10, false);
+
+  const bool showBatteryPercentage =
+      SETTINGS.hideBatteryPercentage != CrossPointSettings::HIDE_BATTERY_PERCENTAGE::HIDE_ALWAYS;
+  // Position icon at right edge, drawBatteryRight will place text to the left
+  const int batteryX = rect.x + rect.width - 12 - AdventurerMetrics::values.batteryWidth;
+  drawBatteryRight(
+      renderer,
+      Rect{batteryX, rect.y + 5, AdventurerMetrics::values.batteryWidth, AdventurerMetrics::values.batteryHeight},
+      showBatteryPercentage);
+
+  // --- Ornate title in the MedievalSharp display font ---
+  if (title) {
+    const int padding = rect.width - batteryX + AdventurerMetrics::values.batteryWidth;
+    const int maxTitleWidth =
+        rect.width - padding * 2 - AdventurerMetrics::values.contentSidePadding * 2;
+    auto truncatedTitle = renderer.truncatedText(MEDIEVALSHARP_18_FONT_ID, title, maxTitleWidth);
+    renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, rect.y + 4, truncatedTitle.c_str(), true);
+  }
+
+  // --- Decorative 1-bit frame rule under the header (carved double line + end ticks) ---
+  const int ruleY = rect.y + rect.height - 6;
+  const int left = rect.x + AdventurerMetrics::values.contentSidePadding;
+  const int right = rect.x + rect.width - AdventurerMetrics::values.contentSidePadding - 1;
+  renderer.drawLine(left, ruleY, right, ruleY, 2, true);     // thick primary rule
+  renderer.drawLine(left, ruleY + 4, right, ruleY + 4, true);  // thin secondary rule
+  // Short vertical end ticks framing the rule
+  renderer.drawLine(left, ruleY - 3, left, ruleY + 7, true);
+  renderer.drawLine(right, ruleY - 3, right, ruleY + 7, true);
+
+  // --- Subtitle (matches BaseTheme footer placement) ---
+  if (subtitle) {
+    constexpr int subtitleY = 738;
+    auto truncatedSubtitle = renderer.truncatedText(
+        SMALL_FONT_ID, subtitle, rect.width - AdventurerMetrics::values.contentSidePadding * 2,
+        EpdFontFamily::REGULAR);
+    const int truncatedSubtitleWidth = renderer.getTextWidth(SMALL_FONT_ID, truncatedSubtitle.c_str());
+    renderer.drawText(SMALL_FONT_ID,
+                      rect.x + rect.width - AdventurerMetrics::values.contentSidePadding - truncatedSubtitleWidth,
+                      subtitleY, truncatedSubtitle.c_str(), true);
+  }
+}
+
+void AdventurerTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount, int selectedIndex,
+                                     const std::function<std::string(int index)>& buttonLabel,
+                                     const std::function<UIIcon(int index)>& rowIcon) const {
+  // Rectangular tiles (Classic style) with a left-aligned icon + label.
+  for (int i = 0; i < buttonCount; ++i) {
+    const int tileX = rect.x + AdventurerMetrics::values.contentSidePadding;
+    const int tileW = rect.width - AdventurerMetrics::values.contentSidePadding * 2;
+    const int tileY = AdventurerMetrics::values.verticalSpacing + rect.y +
+                      i * (AdventurerMetrics::values.menuRowHeight + AdventurerMetrics::values.menuSpacing);
+
+    const bool selected = selectedIndex == i;
+    // Always outline the tile; wash the selected tile with a light-gray dither.
+    // (A solid-black fill would hide the black, transparent-background icon.)
+    if (selected) {
+      renderer.fillRectDither(tileX, tileY, tileW, AdventurerMetrics::values.menuRowHeight, Color::LightGray);
+    }
+    renderer.drawRect(tileX, tileY, tileW, AdventurerMetrics::values.menuRowHeight);
+
+    int textX = tileX + iconTextGap;
+    if (rowIcon != nullptr) {
+      const uint8_t* iconBitmap = adventurerMenuIcon(rowIcon(i));
+      if (iconBitmap != nullptr) {
+        const int iconY = tileY + (AdventurerMetrics::values.menuRowHeight - menuIconSize) / 2;
+        renderer.drawIcon(iconBitmap, textX, iconY, menuIconSize, menuIconSize);
+        textX += menuIconSize + iconTextGap;
+      }
+    }
+
+    const std::string labelStr = buttonLabel(i);
+    const int lineHeight = renderer.getLineHeight(UI_10_FONT_ID);
+    const int textY = tileY + (AdventurerMetrics::values.menuRowHeight - lineHeight) / 2;
+    const int maxLabelWidth = tileX + tileW - AdventurerMetrics::values.contentSidePadding - textX;
+    const auto label = renderer.truncatedText(UI_10_FONT_ID, labelStr.c_str(), maxLabelWidth);
+    // Black label reads on both white (unselected) and the light-gray wash (selected).
+    renderer.drawText(UI_10_FONT_ID, textX, textY, label.c_str(), true);
+  }
+}
+
+void AdventurerTheme::drawTabBar(const GfxRenderer& renderer, Rect rect, const std::vector<TabInfo>& tabs,
+                                 bool selected) const {
+  constexpr int underlineGap = 4;  // Gap between text and underline
+
+  const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
+  int currentX = rect.x + AdventurerMetrics::values.contentSidePadding;
+
+  for (const auto& tab : tabs) {
+    const int textWidth =
+        renderer.getTextWidth(UI_12_FONT_ID, tab.label, tab.selected ? EpdFontFamily::BOLD : EpdFontFamily::REGULAR);
+
+    if (tab.selected) {
+      if (selected) {
+        // Focused selection: filled block behind the label.
+        renderer.fillRect(currentX - 3, rect.y, textWidth + 6, lineHeight + underlineGap);
+      } else {
+        // Unfocused selection: a carved double underline (Adventurer flourish).
+        const int ruleY = rect.y + lineHeight + underlineGap;
+        renderer.drawLine(currentX, ruleY, currentX + textWidth, ruleY, 2, true);
+        renderer.drawLine(currentX, ruleY + 3, currentX + textWidth, ruleY + 3, true);
+      }
+    }
+
+    renderer.drawText(UI_12_FONT_ID, currentX, rect.y, tab.label, !(tab.selected && selected),
+                      tab.selected ? EpdFontFamily::BOLD : EpdFontFamily::REGULAR);
+
+    currentX += textWidth + AdventurerMetrics::values.tabSpacing;
+  }
+}

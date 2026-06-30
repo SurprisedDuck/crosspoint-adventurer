@@ -23,6 +23,7 @@
 #include "XtcReaderChapterSelectionActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "util/ReadingTracker.h"
 
 void XtcReaderActivity::onEnter() {
   Activity::onEnter();
@@ -40,6 +41,7 @@ void XtcReaderActivity::onEnter() {
   APP_STATE.openEpubPath = xtc->getPath();
   APP_STATE.saveToFile();
   RECENT_BOOKS.addBook(xtc->getPath(), xtc->getTitle(), xtc->getAuthor(), xtc->getThumbBmpPath());
+  READING_TRACKER.beginSession(xtc->getPath());
 
   // Trigger first update
   requestUpdate();
@@ -47,6 +49,9 @@ void XtcReaderActivity::onEnter() {
 
 void XtcReaderActivity::onExit() {
   Activity::onExit();
+
+  // Flush accrued reading time/pages to the persisted stats store.
+  READING_TRACKER.endSession();
 
   APP_STATE.readerActivityLoadCount = 0;
   APP_STATE.saveToFile();
@@ -57,9 +62,12 @@ void XtcReaderActivity::loop() {
   // Enter chapter selection activity
   if (mappedInput.wasReleased(MappedInputManager::Button::Confirm)) {
     if (xtc && xtc->hasChapters() && !xtc->getChapters().empty()) {
+      // Stop timing while chapter selection is open so menu dwell does not count as reading.
+      READING_TRACKER.pauseSession();
       startActivityForResult(
           std::make_unique<XtcReaderChapterSelectionActivity>(renderer, mappedInput, xtc, currentPage),
           [this](const ActivityResult& result) {
+            READING_TRACKER.resumeSession();
             if (!result.isCancelled) {
               currentPage = std::get<PageResult>(result.data).page;
             }
@@ -109,6 +117,7 @@ void XtcReaderActivity::loop() {
     requestUpdate();
   } else if (nextTriggered) {
     currentPage += skipAmount;
+    READING_TRACKER.countPageTurn();
     if (currentPage >= xtc->getPageCount()) {
       currentPage = xtc->getPageCount();  // Allow showing "End of book"
     }
@@ -127,8 +136,15 @@ void XtcReaderActivity::render(RenderLock&&) {
     renderer.clearScreen();
     renderer.drawCenteredText(UI_12_FONT_ID, 300, tr(STR_END_OF_BOOK), true, EpdFontFamily::BOLD);
     renderer.displayBuffer();
+    // Count the book as finished once per End-of-Book transition (paging back into the
+    // book clears the guard, so reaching the end again re-counts intentionally).
+    if (!statsFinishedMarked) {
+      READING_TRACKER.markBookFinished(xtc->getPath());
+      statsFinishedMarked = true;
+    }
     return;
   }
+  statsFinishedMarked = false;
 
   renderPage();
   saveProgress();

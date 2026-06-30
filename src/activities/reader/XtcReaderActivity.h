@@ -19,6 +19,9 @@ class XtcReaderActivity final : public Activity {
 
   uint32_t currentPage = 0;
   int pagesUntilFullRefresh = 0;
+  // Guards the one-time reading-stats "finished" mark at End-of-Book, so paging back
+  // and to the end again within one session does not double-count the book.
+  bool statsFinishedMarked = false;
 
   enum class StatusBarOverlayPosition { Bottom, Top };
   struct StatusBarInfo {

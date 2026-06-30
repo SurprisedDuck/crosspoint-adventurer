@@ -2,9 +2,48 @@
 
 #include <GfxRenderer.h>
 
+#include <cstdint>
+#include <string>
+
 #include "CrossPointSettings.h"
 #include "components/UITheme.h"
+#include "components/icons/book.h"
+#include "components/icons/d20.h"
+#include "components/icons/folder.h"
+#include "components/icons/library.h"
+#include "components/icons/recent.h"
+#include "components/icons/settings2.h"
+#include "components/icons/transfer.h"
 #include "fontIds.h"
+
+namespace {
+// All home-menu icons are 32x32 (matches BookIcon, FolderIcon, ... and DiceIcon).
+constexpr int menuIconSize = 32;
+constexpr int iconTextGap = 12;
+
+// Maps the logical icon to its 32x32 bitmap. Only the icons that can appear in
+// the home menu are handled; anything else falls through to no icon.
+const uint8_t* adventurerMenuIcon(UIIcon icon) {
+  switch (icon) {
+    case UIIcon::Folder:
+      return FolderIcon;
+    case UIIcon::Recent:
+      return RecentIcon;
+    case UIIcon::Transfer:
+      return TransferIcon;
+    case UIIcon::Settings:
+      return Settings2Icon;
+    case UIIcon::Library:
+      return LibraryIcon;
+    case UIIcon::Book:
+      return BookIcon;
+    case UIIcon::Dice:
+      return DiceIcon;
+    default:
+      return nullptr;
+  }
+}
+}  // namespace
 
 void AdventurerTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const char* title,
                                  const char* subtitle) const {
@@ -52,5 +91,43 @@ void AdventurerTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const c
     renderer.drawText(SMALL_FONT_ID,
                       rect.x + rect.width - AdventurerMetrics::values.contentSidePadding - truncatedSubtitleWidth,
                       subtitleY, truncatedSubtitle.c_str(), true);
+  }
+}
+
+void AdventurerTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount, int selectedIndex,
+                                     const std::function<std::string(int index)>& buttonLabel,
+                                     const std::function<UIIcon(int index)>& rowIcon) const {
+  // Rectangular tiles (Classic style) with a left-aligned icon + label.
+  for (int i = 0; i < buttonCount; ++i) {
+    const int tileX = rect.x + AdventurerMetrics::values.contentSidePadding;
+    const int tileW = rect.width - AdventurerMetrics::values.contentSidePadding * 2;
+    const int tileY = AdventurerMetrics::values.verticalSpacing + rect.y +
+                      i * (AdventurerMetrics::values.menuRowHeight + AdventurerMetrics::values.menuSpacing);
+
+    const bool selected = selectedIndex == i;
+    // Always outline the tile; wash the selected tile with a light-gray dither.
+    // (A solid-black fill would hide the black, transparent-background icon.)
+    if (selected) {
+      renderer.fillRectDither(tileX, tileY, tileW, AdventurerMetrics::values.menuRowHeight, Color::LightGray);
+    }
+    renderer.drawRect(tileX, tileY, tileW, AdventurerMetrics::values.menuRowHeight);
+
+    int textX = tileX + iconTextGap;
+    if (rowIcon != nullptr) {
+      const uint8_t* iconBitmap = adventurerMenuIcon(rowIcon(i));
+      if (iconBitmap != nullptr) {
+        const int iconY = tileY + (AdventurerMetrics::values.menuRowHeight - menuIconSize) / 2;
+        renderer.drawIcon(iconBitmap, textX, iconY, menuIconSize, menuIconSize);
+        textX += menuIconSize + iconTextGap;
+      }
+    }
+
+    const std::string labelStr = buttonLabel(i);
+    const int lineHeight = renderer.getLineHeight(UI_10_FONT_ID);
+    const int textY = tileY + (AdventurerMetrics::values.menuRowHeight - lineHeight) / 2;
+    const int maxLabelWidth = tileX + tileW - AdventurerMetrics::values.contentSidePadding - textX;
+    const auto label = renderer.truncatedText(UI_10_FONT_ID, labelStr.c_str(), maxLabelWidth);
+    // Black label reads on both white (unselected) and the light-gray wash (selected).
+    renderer.drawText(UI_10_FONT_ID, textX, textY, label.c_str(), true);
   }
 }

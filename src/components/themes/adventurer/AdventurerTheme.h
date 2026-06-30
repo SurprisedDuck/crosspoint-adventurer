@@ -82,4 +82,10 @@ class AdventurerTheme : public BaseTheme {
   // 1-bit rules and corner ticks. Battery drawing matches BaseTheme.
   void drawHeader(const GfxRenderer& renderer, Rect rect, const char* title,
                   const char* subtitle = nullptr) const override;
+
+  // Home menu with icons (including the d20 "Dice" for the Chronicle entry).
+  // BaseTheme draws no menu icons, so we opt in like LyraTheme does.
+  void drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount, int selectedIndex,
+                      const std::function<std::string(int index)>& buttonLabel,
+                      const std::function<UIIcon(int index)>& rowIcon) const override;
 };

@@ -16,6 +16,7 @@
 #include "RecentBooksStore.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "util/ReadingTracker.h"
 
 namespace {
 constexpr size_t CHUNK_SIZE = 8 * 1024;  // 8KB chunk for reading
@@ -41,6 +42,7 @@ void TxtReaderActivity::onEnter() {
   APP_STATE.openEpubPath = filePath;
   APP_STATE.saveToFile();
   RECENT_BOOKS.addBook(filePath, fileName, "", "");
+  READING_TRACKER.beginSession(filePath);
 
   // Trigger first update
   requestUpdate();
@@ -48,6 +50,9 @@ void TxtReaderActivity::onEnter() {
 
 void TxtReaderActivity::onExit() {
   Activity::onExit();
+
+  // Flush accrued reading time/pages to the persisted stats store.
+  READING_TRACKER.endSession();
 
   // Reset orientation back to portrait for the rest of the UI
   renderer.setOrientation(GfxRenderer::Orientation::Portrait);
@@ -84,6 +89,7 @@ void TxtReaderActivity::loop() {
   } else if (nextTriggered) {
     if (currentPage < totalPages - 1) {
       currentPage++;
+      READING_TRACKER.countPageTurn();
       requestUpdate();
     } else {
       onGoHome();

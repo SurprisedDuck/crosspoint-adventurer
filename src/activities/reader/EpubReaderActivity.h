@@ -45,6 +45,9 @@ class EpubReaderActivity final : public Activity {
   // Set when the reader is left at end-of-book and SETTINGS.moveFinishedToReadFolder is on.
   // Consumed in onExit() to relocate the finished book into /Read/.
   bool pendingReadFolderMove = false;
+  // Guards the one-time reading-stats "finished" mark at End-of-Book, so paging back
+  // and to the end again within one session does not double-count the book.
+  bool statsFinishedMarked = false;
 
   // Footnote support
   std::vector<FootnoteEntry> currentPageFootnotes;

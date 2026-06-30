@@ -35,6 +35,7 @@
 #include "components/UITheme.h"
 #include "fontIds.h"
 #include "util/BookmarkUtil.h"
+#include "util/ReadingTracker.h"
 #include "util/ScreenshotUtil.h"
 
 namespace {
@@ -196,6 +197,7 @@ void EpubReaderActivity::onEnter() {
   APP_STATE.openEpubPath = epub->getPath();
   APP_STATE.saveToFile();
   RECENT_BOOKS.addBook(epub->getPath(), epub->getTitle(), epub->getAuthor(), epub->getThumbBmpPath());
+  READING_TRACKER.beginSession(epub->getPath());
 
   loadCachedBookmarks();
 
@@ -205,6 +207,9 @@ void EpubReaderActivity::onEnter() {
 
 void EpubReaderActivity::onExit() {
   Activity::onExit();
+
+  // Flush accrued reading time/pages to the persisted stats store.
+  READING_TRACKER.endSession();
 
   // Reset orientation back to portrait for the rest of the UI
   renderer.setOrientation(GfxRenderer::Orientation::Portrait);
@@ -263,8 +268,15 @@ void EpubReaderActivity::loop() {
   // move path becomes a safe no-op since the entry was already removed.
   if (atEndOfBook) {
     pendingReadFolderMove = SETTINGS.moveFinishedToReadFolder && !isInReadFolder(epub->getPath());
+    // Count the book as finished once per End-of-Book transition (paging back off the
+    // end clears the guard, so reaching the end again re-counts intentionally).
+    if (!statsFinishedMarked) {
+      READING_TRACKER.markBookFinished(epub->getPath());
+      statsFinishedMarked = true;
+    }
   } else {
     pendingReadFolderMove = false;
+    statsFinishedMarked = false;
   }
 
   if (automaticPageTurnActive) {
@@ -313,10 +325,13 @@ void EpubReaderActivity::loop() {
         bookProgress = epub->calculateProgress(currentSpineIndex, chapterProgress) * 100.0f;
       }
       const int bookProgressPercent = clampPercent(static_cast<int>(bookProgress + 0.5f));
+      // Stop timing while the reader menu is open so menu dwell does not count as reading.
+      READING_TRACKER.pauseSession();
       startActivityForResult(std::make_unique<EpubReaderMenuActivity>(
                                  renderer, mappedInput, epub->getTitle(), currentPage, totalPages, bookProgressPercent,
                                  SETTINGS.orientation, !currentPageFootnotes.empty(), !cachedBookmarks.empty()),
                              [this](const ActivityResult& result) {
+                               READING_TRACKER.resumeSession();
                                // Always apply orientation change even if the menu was cancelled
                                const auto& menu = std::get<MenuResult>(result.data);
                                applyOrientation(menu.orientation);
@@ -785,6 +800,9 @@ void EpubReaderActivity::pageTurn(bool isForwardTurn) {
     }
   }
   lastPageTurnTime = millis();
+  if (isForwardTurn) {
+    READING_TRACKER.countPageTurn();
+  }
   requestUpdate();
 }
 

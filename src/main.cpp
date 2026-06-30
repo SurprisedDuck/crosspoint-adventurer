@@ -99,6 +99,11 @@ EpdFontFamily notosans18FontFamily(&notosans18RegularFont, &notosans18BoldFont, 
 EpdFont smallFont(&notosans_8_regular);
 EpdFontFamily smallFontFamily(&smallFont);
 
+EpdFont medievalsharp18RegularFont(&medievalsharp_18_regular);
+EpdFontFamily medievalsharp18FontFamily(&medievalsharp18RegularFont);
+EpdFont medievalsharp28RegularFont(&medievalsharp_28_regular);
+EpdFontFamily medievalsharp28FontFamily(&medievalsharp28RegularFont);
+
 EpdFont ui10RegularFont(&ubuntu_10_regular);
 EpdFont ui10BoldFont(&ubuntu_10_bold);
 EpdFontFamily ui10FontFamily(&ui10RegularFont, &ui10BoldFont);
@@ -295,6 +300,8 @@ void setupDisplayAndFonts(bool seamless = false) {
   renderer.insertFont(UI_10_FONT_ID, ui10FontFamily);
   renderer.insertFont(UI_12_FONT_ID, ui12FontFamily);
   renderer.insertFont(SMALL_FONT_ID, smallFontFamily);
+  renderer.insertFont(MEDIEVALSHARP_18_FONT_ID, medievalsharp18FontFamily);
+  renderer.insertFont(MEDIEVALSHARP_28_FONT_ID, medievalsharp28FontFamily);
 
   // Discover and load SD card fonts
   sdFontSystem.begin(renderer);

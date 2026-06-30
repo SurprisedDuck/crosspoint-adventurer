@@ -173,3 +173,33 @@ void AdventurerTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int butto
     renderer.drawText(UI_10_FONT_ID, textX, textY, label.c_str(), true);
   }
 }
+
+void AdventurerTheme::drawTabBar(const GfxRenderer& renderer, Rect rect, const std::vector<TabInfo>& tabs,
+                                 bool selected) const {
+  constexpr int underlineGap = 4;  // Gap between text and underline
+
+  const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
+  int currentX = rect.x + AdventurerMetrics::values.contentSidePadding;
+
+  for (const auto& tab : tabs) {
+    const int textWidth =
+        renderer.getTextWidth(UI_12_FONT_ID, tab.label, tab.selected ? EpdFontFamily::BOLD : EpdFontFamily::REGULAR);
+
+    if (tab.selected) {
+      if (selected) {
+        // Focused selection: filled block behind the label.
+        renderer.fillRect(currentX - 3, rect.y, textWidth + 6, lineHeight + underlineGap);
+      } else {
+        // Unfocused selection: a carved double underline (Adventurer flourish).
+        const int ruleY = rect.y + lineHeight + underlineGap;
+        renderer.drawLine(currentX, ruleY, currentX + textWidth, ruleY, 2, true);
+        renderer.drawLine(currentX, ruleY + 3, currentX + textWidth, ruleY + 3, true);
+      }
+    }
+
+    renderer.drawText(UI_12_FONT_ID, currentX, rect.y, tab.label, !(tab.selected && selected),
+                      tab.selected ? EpdFontFamily::BOLD : EpdFontFamily::REGULAR);
+
+    currentX += textWidth + AdventurerMetrics::values.tabSpacing;
+  }
+}

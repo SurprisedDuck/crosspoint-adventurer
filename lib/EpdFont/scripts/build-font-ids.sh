@@ -99,3 +99,15 @@ ruby -rdigest -e 'puts [
   "./notosans_8_regular.h",
 ].map{|f| Digest::SHA256.hexdigest(File.read(f)).to_i(16) }.sum % (2 ** 32) - (2 ** 31)'
 ))"
+
+echo "#define MEDIEVALSHARP_18_FONT_ID ($(
+ruby -rdigest -e 'puts [
+  "./medievalsharp_18_regular.h",
+].map{|f| Digest::SHA256.hexdigest(File.read(f)).to_i(16) }.sum % (2 ** 32) - (2 ** 31)'
+))"
+
+echo "#define MEDIEVALSHARP_28_FONT_ID ($(
+ruby -rdigest -e 'puts [
+  "./medievalsharp_28_regular.h",
+].map{|f| Digest::SHA256.hexdigest(File.read(f)).to_i(16) }.sum % (2 ** 32) - (2 ** 31)'
+))"

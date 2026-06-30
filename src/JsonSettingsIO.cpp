@@ -12,6 +12,7 @@
 #include "CrossPointSettings.h"
 #include "CrossPointState.h"
 #include "OpdsServerStore.h"
+#include "ReadingStatsStore.h"
 #include "RecentBooksStore.h"
 #include "SettingsList.h"
 #include "WifiCredentialStore.h"
@@ -456,5 +457,55 @@ bool JsonSettingsIO::loadBookmarks(std::vector<BookmarkEntry>& bookmarks, const 
   }
 
   LOG_DBG("BKM", "Loaded %zu bookmarks from file", bookmarks.size());
+  return true;
+}
+
+bool JsonSettingsIO::saveReadingStats(const ReadingStatsStore& store, const char* path) {
+  const ReadingStatsModel& m = store.getModel();
+  JsonDocument doc;
+  doc["totalSeconds"] = m.totalSeconds;
+  doc["totalPages"] = m.totalPages;
+  doc["booksFinished"] = m.booksFinished;
+  JsonArray arr = doc["books"].to<JsonArray>();
+  for (const auto& b : m.books) {
+    JsonObject obj = arr.add<JsonObject>();
+    obj["path"] = b.path;
+    obj["seconds"] = b.secondsRead;
+    obj["pages"] = b.pagesRead;
+    obj["finished"] = b.finished;
+  }
+
+  String json;
+  serializeJson(doc, json);
+  return Storage.writeFile(path, json);
+}
+
+bool JsonSettingsIO::loadReadingStats(ReadingStatsStore& store, const char* json) {
+  JsonDocument doc;
+  auto error = deserializeJson(doc, json);
+  if (error) {
+    LOG_ERR("RSS", "JSON parse error: %s", error.c_str());
+    return false;
+  }
+
+  ReadingStatsModel& m = store.model;
+  m = ReadingStatsModel{};  // reset
+  m.totalSeconds = doc["totalSeconds"] | 0u;
+  m.totalPages = doc["totalPages"] | 0u;
+  m.booksFinished = doc["booksFinished"] | 0u;
+  JsonArray arr = doc["books"].as<JsonArray>();
+  for (JsonObject obj : arr) {
+    if (m.books.size() >= kMaxBookStats) {
+      break;
+    }
+    BookStat b;
+    b.path = obj["path"] | std::string("");
+    b.secondsRead = obj["seconds"] | 0u;
+    b.pagesRead = obj["pages"] | 0u;
+    b.finished = obj["finished"] | false;
+    if (!b.path.empty()) {
+      m.books.push_back(b);
+    }
+  }
   return true;
 }

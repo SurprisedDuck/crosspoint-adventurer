@@ -78,6 +78,9 @@ constexpr ThemeMetrics values = {.batteryWidth = 15,
 // the ornate header, the dice icon, and restyled lists/tabs/keyboard.
 class AdventurerTheme : public BaseTheme {
  public:
+  // Segmented battery fill (distinct from Classic's solid bar).
+  void fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const override;
+
   // Ornate header: title in the MedievalSharp display font, framed by crisp
   // 1-bit rules and corner ticks. Battery drawing matches BaseTheme.
   void drawHeader(const GfxRenderer& renderer, Rect rect, const char* title,

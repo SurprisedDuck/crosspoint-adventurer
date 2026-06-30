@@ -1,7 +1,9 @@
 #include "AdventurerTheme.h"
 
 #include <GfxRenderer.h>
+#include <HalGPIO.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 
@@ -44,6 +46,46 @@ const uint8_t* adventurerMenuIcon(UIIcon icon) {
   }
 }
 }  // namespace
+
+void AdventurerTheme::fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const {
+  const bool charging = gpio.isUsbConnected();
+  const int maxFillWidth = rect.width - 5;
+  const int fillHeight = rect.height - 4;
+  if (maxFillWidth <= 0 || fillHeight <= 0) {
+    return;
+  }
+
+  if (charging) {
+    // Solid fill when charging so the lightning bolt stays visible.
+    renderer.fillRect(rect.x + 2, rect.y + 2, maxFillWidth, fillHeight);
+    drawBatteryLightningBolt(renderer, rect.x + 4, rect.y + 2);
+    return;
+  }
+
+  // Proportional fill drawn as up to 3 chunky segments with 1px gaps.
+  int filledWidth = percentage * maxFillWidth / 100;
+  if (filledWidth < 1 && percentage > 0) {
+    filledWidth = 1;
+  }
+  if (filledWidth > maxFillWidth) {
+    filledWidth = maxFillWidth;
+  }
+
+  constexpr int kSegments = 3;
+  const int segGap = 1;
+  const int segWidth = std::max(1, (maxFillWidth - segGap * (kSegments - 1)) / kSegments);
+  int drawn = 0;
+  int x = rect.x + 2;
+  for (int s = 0; s < kSegments && drawn < filledWidth; ++s) {
+    int w = std::min(segWidth, filledWidth - drawn);
+    if (w <= 0) {
+      break;
+    }
+    renderer.fillRect(x, rect.y + 2, w, fillHeight);
+    drawn += w;
+    x += segWidth + segGap;
+  }
+}
 
 void AdventurerTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const char* title,
                                  const char* subtitle) const {

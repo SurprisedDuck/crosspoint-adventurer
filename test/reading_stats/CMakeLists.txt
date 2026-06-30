@@ -1,6 +1,8 @@
 add_executable(ReadingStatsTest
   ReaderRankTest.cpp
+  ReadingStatsModelTest.cpp
   ${REPO_ROOT}/src/ReaderRank.cpp
+  ${REPO_ROOT}/src/ReadingStatsModel.cpp
 )
 
 target_include_directories(ReadingStatsTest PRIVATE

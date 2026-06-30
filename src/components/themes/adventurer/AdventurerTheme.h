@@ -55,9 +55,9 @@ constexpr ThemeMetrics values = {.batteryWidth = 15,
                                  .keyboardSecondaryLabelTopPadding = 0,
                                  .keyboardMinArrowHeadSize = 0,
                                  .popupTopOffsetRatio = 0.075f,
-                                 .popupMarginX = 15,
+                                 .popupMarginX = 16,
                                  .popupMarginY = 15,
-                                 .popupFrameThickness = 2,
+                                 .popupFrameThickness = 3,
                                  .popupCornerRadius = 0,
                                  .popupTextBold = true,
                                  .popupTextInverted = true,
@@ -78,4 +78,8 @@ constexpr ThemeMetrics values = {.batteryWidth = 15,
 // the ornate header, the dice icon, and restyled lists/tabs/keyboard.
 class AdventurerTheme : public BaseTheme {
  public:
+  // Ornate header: title in the MedievalSharp display font, framed by crisp
+  // 1-bit rules and corner ticks. Battery drawing matches BaseTheme.
+  void drawHeader(const GfxRenderer& renderer, Rect rect, const char* title,
+                  const char* subtitle = nullptr) const override;
 };

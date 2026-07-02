@@ -3,6 +3,7 @@ _language_code: "EN"
 _order: "0"
 
 STR_CROSSPOINT: "CrossPoint"
+STR_EDITION_TITLE: "Adventurer's Edition"
 STR_BOOTING: "BOOTING"
 STR_SLEEPING: "SLEEPING"
 STR_ENTERING_SLEEP: "Going to sleep"

@@ -160,7 +160,7 @@ void SleepActivity::renderDefaultSleepScreen() const {
   // Two interlocked medieval rings as the sleep motif.
   renderer.drawImage(SleepRings, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
   const int titleY = pageHeight / 2 + 70;
-  renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, titleY, tr(STR_CROSSPOINT), true);
+  renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, titleY, tr(STR_EDITION_TITLE), true);
   // See BootActivity::onEnter() for why this uses the real line height
   // instead of a fixed offset.
   const int subtitleY = titleY + renderer.getLineHeight(MEDIEVALSHARP_18_FONT_ID) + 6;

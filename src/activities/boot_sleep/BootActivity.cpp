@@ -5,6 +5,7 @@
 
 #include "fontIds.h"
 #include "images/AdventurerEmblem.h"
+#include "util/AdventurerFrame.h"
 #include "util/FlavorLines.h"
 
 void BootActivity::onEnter() {
@@ -14,6 +15,7 @@ void BootActivity::onEnter() {
   const auto pageHeight = renderer.getScreenHeight();
 
   renderer.clearScreen();
+  drawAdventurerScreenFrame(renderer, pageWidth, pageHeight);
   renderer.drawImage(AdventurerEmblem, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
   const int titleY = pageHeight / 2 + 70;
   renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, titleY, tr(STR_CROSSPOINT), true);

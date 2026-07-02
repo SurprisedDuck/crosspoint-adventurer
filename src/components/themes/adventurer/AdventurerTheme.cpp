@@ -12,10 +12,10 @@
 #include "components/icons/book.h"
 #include "components/icons/d20.h"
 #include "components/icons/folder.h"
+#include "components/icons/key.h"
 #include "components/icons/library.h"
 #include "components/icons/recent.h"
-#include "components/icons/settings2.h"
-#include "components/icons/transfer.h"
+#include "components/icons/scroll.h"
 #include "fontIds.h"
 
 namespace {
@@ -32,9 +32,11 @@ const uint8_t* adventurerMenuIcon(UIIcon icon) {
     case UIIcon::Recent:
       return RecentIcon;
     case UIIcon::Transfer:
-      return TransferIcon;
+      // A rolled scroll reads as "send/receive a document" in-theme.
+      return ScrollIcon;
     case UIIcon::Settings:
-      return Settings2Icon;
+      // A key reads as "configure/unlock" in-theme.
+      return KeyIcon;
     case UIIcon::Library:
       return LibraryIcon;
     case UIIcon::Book:
@@ -202,4 +204,52 @@ void AdventurerTheme::drawTabBar(const GfxRenderer& renderer, Rect rect, const s
 
     currentX += textWidth + AdventurerMetrics::values.tabSpacing;
   }
+}
+
+Rect AdventurerTheme::drawPopup(const GfxRenderer& renderer, const char* message) const {
+  // Same layout math as BaseTheme::drawPopup (metrics-driven), with small
+  // corner-tick flourishes added to the outer frame before the flush.
+  const auto& metrics = UITheme::getInstance().getMetrics();
+  const int marginX = metrics.popupMarginX;
+  const int marginY = metrics.popupMarginY;
+  const int frameThickness = metrics.popupFrameThickness;
+  const EpdFontFamily::Style popupFontFamily = metrics.popupTextBold ? EpdFontFamily::BOLD : EpdFontFamily::REGULAR;
+  const int y = static_cast<int>(renderer.getScreenHeight() * metrics.popupTopOffsetRatio);
+  const int textWidth = renderer.getTextWidth(UI_12_FONT_ID, message, popupFontFamily);
+  const int textHeight = renderer.getLineHeight(UI_12_FONT_ID);
+  const int w = textWidth + marginX * 2;
+  const int h = textHeight + marginY * 2;
+  const int x = (renderer.getScreenWidth() - w) / 2;
+
+  const bool useRoundedPopup = metrics.popupCornerRadius > 0;
+  if (useRoundedPopup) {
+    renderer.fillRoundedRect(x - frameThickness, y - frameThickness, w + frameThickness * 2, h + frameThickness * 2,
+                             metrics.popupCornerRadius + frameThickness, Color::White);
+    renderer.fillRoundedRect(x, y, w, h, metrics.popupCornerRadius, Color::Black);
+  } else {
+    renderer.fillRect(x - frameThickness, y - frameThickness, w + frameThickness * 2, h + frameThickness * 2, true);
+    renderer.fillRect(x, y, w, h, false);
+  }
+
+  // Corner flourishes: a short tick poking outward from each corner of the
+  // outer frame, echoing the header/screen-frame ticks (Adventurer motif).
+  constexpr int tick = 5;
+  const int fx0 = x - frameThickness;
+  const int fy0 = y - frameThickness;
+  const int fx1 = x + w + frameThickness;
+  const int fy1 = y + h + frameThickness;
+  renderer.drawLine(fx0 - tick, fy0, fx0, fy0, true);
+  renderer.drawLine(fx0, fy0 - tick, fx0, fy0, true);
+  renderer.drawLine(fx1, fy0, fx1 + tick, fy0, true);
+  renderer.drawLine(fx1, fy0 - tick, fx1, fy0, true);
+  renderer.drawLine(fx0 - tick, fy1, fx0, fy1, true);
+  renderer.drawLine(fx0, fy1, fx0, fy1 + tick, true);
+  renderer.drawLine(fx1, fy1, fx1 + tick, fy1, true);
+  renderer.drawLine(fx1, fy1, fx1, fy1 + tick, true);
+
+  const int textX = x + (w - textWidth) / 2;
+  const int textY = y + marginY + metrics.popupTextBaselineOffsetY;
+  renderer.drawText(UI_12_FONT_ID, textX, textY, message, metrics.popupTextInverted, popupFontFamily);
+  renderer.displayBuffer();
+  return Rect{x, y, w, h};
 }

@@ -15,6 +15,7 @@
 #include "fontIds.h"
 #include "images/AdventurerEmblem.h"
 #include "images/MoonIcon.h"
+#include "util/AdventurerFrame.h"
 
 void SleepActivity::onEnter() {
   Activity::onEnter();
@@ -165,6 +166,7 @@ void SleepActivity::renderDefaultSleepScreen() const {
   const auto pageHeight = renderer.getScreenHeight();
 
   renderer.clearScreen();
+  drawAdventurerScreenFrame(renderer, pageWidth, pageHeight);
 
   // Night-sky sparkles scattered around the emblem (positions are fractions
   // of the screen so they hold up across all 4 orientations).

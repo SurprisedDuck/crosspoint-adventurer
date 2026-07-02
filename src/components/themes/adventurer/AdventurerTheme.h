@@ -96,4 +96,8 @@ class AdventurerTheme : public BaseTheme {
   // Tab bar with a carved double underline under the selected tab.
   void drawTabBar(const GfxRenderer& renderer, Rect rect, const std::vector<TabInfo>& tabs,
                   bool selected) const override;
+
+  // Popup frame with small corner flourishes (matches the header/screen-frame
+  // ticks), otherwise identical to BaseTheme's square popup layout.
+  Rect drawPopup(const GfxRenderer& renderer, const char* message) const override;
 };

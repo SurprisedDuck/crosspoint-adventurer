@@ -13,8 +13,8 @@
 #include "activities/reader/ReaderUtils.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
-#include "images/AdventurerEmblem.h"
 #include "images/MoonIcon.h"
+#include "images/SleepRings.h"
 #include "util/AdventurerFrame.h"
 
 void SleepActivity::onEnter() {
@@ -150,17 +150,6 @@ void SleepActivity::renderCustomSleepScreen() const {
   renderDefaultSleepScreen();
 }
 
-namespace {
-// Small cross-shaped sparkle. Drawn black-on-white like everything else on
-// this screen; renderDefaultSleepScreen()'s invertScreen() call turns it
-// into a white twinkle on the dark background, evoking a night sky around
-// the resting emblem.
-void drawSparkle(const GfxRenderer& renderer, int cx, int cy, int r) {
-  renderer.drawLine(cx - r, cy, cx + r, cy, true);
-  renderer.drawLine(cx, cy - r, cx, cy + r, true);
-}
-}  // namespace
-
 void SleepActivity::renderDefaultSleepScreen() const {
   const auto pageWidth = renderer.getScreenWidth();
   const auto pageHeight = renderer.getScreenHeight();
@@ -168,16 +157,8 @@ void SleepActivity::renderDefaultSleepScreen() const {
   renderer.clearScreen();
   drawAdventurerScreenFrame(renderer, pageWidth, pageHeight);
 
-  // Night-sky sparkles scattered around the emblem (positions are fractions
-  // of the screen so they hold up across all 4 orientations).
-  drawSparkle(renderer, static_cast<int>(pageWidth * 0.15f), static_cast<int>(pageHeight * 0.16f), 3);
-  drawSparkle(renderer, static_cast<int>(pageWidth * 0.82f), static_cast<int>(pageHeight * 0.20f), 4);
-  drawSparkle(renderer, static_cast<int>(pageWidth * 0.10f), static_cast<int>(pageHeight * 0.55f), 3);
-  drawSparkle(renderer, static_cast<int>(pageWidth * 0.88f), static_cast<int>(pageHeight * 0.60f), 5);
-  drawSparkle(renderer, static_cast<int>(pageWidth * 0.20f), static_cast<int>(pageHeight * 0.85f), 3);
-  drawSparkle(renderer, static_cast<int>(pageWidth * 0.80f), static_cast<int>(pageHeight * 0.82f), 4);
-
-  renderer.drawImage(AdventurerEmblem, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
+  // Two interlocked medieval rings as the sleep motif.
+  renderer.drawImage(SleepRings, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
   const int titleY = pageHeight / 2 + 70;
   renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, titleY, tr(STR_CROSSPOINT), true);
   // See BootActivity::onEnter() for why this uses the real line height

@@ -134,17 +134,19 @@ void AdventurerTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const c
         rect.width - padding * 2 - AdventurerMetrics::values.contentSidePadding * 2;
     auto truncatedTitle = renderer.truncatedText(MEDIEVALSHARP_18_FONT_ID, title, maxTitleWidth);
     renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, rect.y + 4, truncatedTitle.c_str(), true);
-  }
 
-  // --- Decorative 1-bit frame rule under the header (carved double line + end ticks) ---
-  const int ruleY = rect.y + rect.height - 6;
-  const int left = rect.x + AdventurerMetrics::values.contentSidePadding;
-  const int right = rect.x + rect.width - AdventurerMetrics::values.contentSidePadding - 1;
-  renderer.drawLine(left, ruleY, right, ruleY, 2, true);       // thick primary rule
-  renderer.drawLine(left, ruleY + 7, right, ruleY + 7, true);  // thin secondary rule (wider gap so both lines read distinctly)
-  // Short vertical end ticks framing the rule
-  renderer.drawLine(left, ruleY - 3, left, ruleY + 10, true);
-  renderer.drawLine(right, ruleY - 3, right, ruleY + 10, true);
+    // --- Decorative carved double-rule under the title. Only drawn on titled
+    // screens (Chronicle, Settings, ...); the home screen passes a null title
+    // and stays clean under the battery. ---
+    const int ruleY = rect.y + rect.height - 6;
+    const int left = rect.x + AdventurerMetrics::values.contentSidePadding;
+    const int right = rect.x + rect.width - AdventurerMetrics::values.contentSidePadding - 1;
+    renderer.drawLine(left, ruleY, right, ruleY, 2, true);       // thick primary rule
+    renderer.drawLine(left, ruleY + 7, right, ruleY + 7, true);  // thin secondary rule (wider gap so both read distinctly)
+    // Short vertical end ticks framing the rule
+    renderer.drawLine(left, ruleY - 3, left, ruleY + 10, true);
+    renderer.drawLine(right, ruleY - 3, right, ruleY + 10, true);
+  }
 
   // --- Subtitle (matches BaseTheme footer placement) ---
   if (subtitle) {

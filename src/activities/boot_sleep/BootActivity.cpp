@@ -15,8 +15,13 @@ void BootActivity::onEnter() {
 
   renderer.clearScreen();
   renderer.drawImage(AdventurerEmblem, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
-  renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, pageHeight / 2 + 70, tr(STR_CROSSPOINT), true);
-  renderer.drawCenteredText(SMALL_FONT_ID, pageHeight / 2 + 95, randomFlavorLine());
+  const int titleY = pageHeight / 2 + 70;
+  renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, titleY, tr(STR_CROSSPOINT), true);
+  // Gap below the title is derived from its real line height so the taller
+  // MedievalSharp glyphs don't collide with the line underneath (a fixed
+  // offset tuned for the old, shorter UI font would clip here).
+  const int subtitleY = titleY + renderer.getLineHeight(MEDIEVALSHARP_18_FONT_ID) + 6;
+  renderer.drawCenteredText(SMALL_FONT_ID, subtitleY, randomFlavorLine());
   renderer.drawCenteredText(SMALL_FONT_ID, pageHeight - 30, CROSSPOINT_VERSION);
   renderer.displayBuffer();
 }

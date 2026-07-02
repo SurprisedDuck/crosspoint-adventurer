@@ -149,14 +149,39 @@ void SleepActivity::renderCustomSleepScreen() const {
   renderDefaultSleepScreen();
 }
 
+namespace {
+// Small cross-shaped sparkle. Drawn black-on-white like everything else on
+// this screen; renderDefaultSleepScreen()'s invertScreen() call turns it
+// into a white twinkle on the dark background, evoking a night sky around
+// the resting emblem.
+void drawSparkle(const GfxRenderer& renderer, int cx, int cy, int r) {
+  renderer.drawLine(cx - r, cy, cx + r, cy, true);
+  renderer.drawLine(cx, cy - r, cx, cy + r, true);
+}
+}  // namespace
+
 void SleepActivity::renderDefaultSleepScreen() const {
   const auto pageWidth = renderer.getScreenWidth();
   const auto pageHeight = renderer.getScreenHeight();
 
   renderer.clearScreen();
+
+  // Night-sky sparkles scattered around the emblem (positions are fractions
+  // of the screen so they hold up across all 4 orientations).
+  drawSparkle(renderer, static_cast<int>(pageWidth * 0.15f), static_cast<int>(pageHeight * 0.16f), 3);
+  drawSparkle(renderer, static_cast<int>(pageWidth * 0.82f), static_cast<int>(pageHeight * 0.20f), 4);
+  drawSparkle(renderer, static_cast<int>(pageWidth * 0.10f), static_cast<int>(pageHeight * 0.55f), 3);
+  drawSparkle(renderer, static_cast<int>(pageWidth * 0.88f), static_cast<int>(pageHeight * 0.60f), 5);
+  drawSparkle(renderer, static_cast<int>(pageWidth * 0.20f), static_cast<int>(pageHeight * 0.85f), 3);
+  drawSparkle(renderer, static_cast<int>(pageWidth * 0.80f), static_cast<int>(pageHeight * 0.82f), 4);
+
   renderer.drawImage(AdventurerEmblem, (pageWidth - 120) / 2, (pageHeight - 120) / 2, 120, 120);
-  renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, pageHeight / 2 + 70, tr(STR_CROSSPOINT), true);
-  renderer.drawCenteredText(SMALL_FONT_ID, pageHeight / 2 + 95, tr(STR_SLEEPING));
+  const int titleY = pageHeight / 2 + 70;
+  renderer.drawCenteredText(MEDIEVALSHARP_18_FONT_ID, titleY, tr(STR_CROSSPOINT), true);
+  // See BootActivity::onEnter() for why this uses the real line height
+  // instead of a fixed offset.
+  const int subtitleY = titleY + renderer.getLineHeight(MEDIEVALSHARP_18_FONT_ID) + 6;
+  renderer.drawCenteredText(SMALL_FONT_ID, subtitleY, tr(STR_SLEEPING));
 
   // Make sleep screen dark unless light is selected in settings
   if (SETTINGS.sleepScreen != CrossPointSettings::SLEEP_SCREEN_MODE::LIGHT) {

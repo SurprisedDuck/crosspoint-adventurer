@@ -47,6 +47,27 @@ const uint8_t* adventurerMenuIcon(UIIcon icon) {
       return nullptr;
   }
 }
+
+// Inward "L" flourishes tucked into each corner of a menu tile, echoing the
+// full-screen parchment frame (see util/AdventurerFrame.h). Turns a plain
+// rectangle into an illuminated-manuscript panel.
+void drawPanelCorners(const GfxRenderer& renderer, int x, int y, int w, int h) {
+  constexpr int inset = 4;  // gap between the tile border and the flourish
+  constexpr int len = 8;    // arm length of each L
+  const int l = x + inset;
+  const int r = x + w - 1 - inset;
+  const int t = y + inset;
+  const int b = y + h - 1 - inset;
+
+  renderer.drawLine(l, t, l + len, t, true);  // top-left
+  renderer.drawLine(l, t, l, t + len, true);
+  renderer.drawLine(r, t, r - len, t, true);  // top-right
+  renderer.drawLine(r, t, r, t + len, true);
+  renderer.drawLine(l, b, l + len, b, true);  // bottom-left
+  renderer.drawLine(l, b, l, b - len, true);
+  renderer.drawLine(r, b, r - len, b, true);  // bottom-right
+  renderer.drawLine(r, b, r, b - len, true);
+}
 }  // namespace
 
 void AdventurerTheme::fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const {
@@ -149,12 +170,19 @@ void AdventurerTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int butto
                       i * (AdventurerMetrics::values.menuRowHeight + AdventurerMetrics::values.menuSpacing);
 
     const bool selected = selectedIndex == i;
+    const int tileH = AdventurerMetrics::values.menuRowHeight;
     // Always outline the tile; wash the selected tile with a light-gray dither.
     // (A solid-black fill would hide the black, transparent-background icon.)
     if (selected) {
-      renderer.fillRectDither(tileX, tileY, tileW, AdventurerMetrics::values.menuRowHeight, Color::LightGray);
+      renderer.fillRectDither(tileX, tileY, tileW, tileH, Color::LightGray);
     }
-    renderer.drawRect(tileX, tileY, tileW, AdventurerMetrics::values.menuRowHeight);
+    renderer.drawRect(tileX, tileY, tileW, tileH);
+    // Corner flourishes on every tile; the selected tile also gets a second
+    // inner rule for a heavier "carved panel" frame.
+    drawPanelCorners(renderer, tileX, tileY, tileW, tileH);
+    if (selected) {
+      renderer.drawRect(tileX + 2, tileY + 2, tileW - 4, tileH - 4);
+    }
 
     int textX = tileX + iconTextGap;
     if (rowIcon != nullptr) {

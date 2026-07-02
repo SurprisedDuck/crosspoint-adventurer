@@ -1,154 +1,156 @@
-# CrossPoint Reader
+# CrossPoint: Adventurer's Edition
 
-## CrossPoint: Adventurer's Edition
+A personal fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader) that turns the
+Xteink X4 into a fantasy/tabletop reading companion: a parchment-and-dice UI theme, a **Chronicle** of your
+reading, and an eight-tier **Reader Rank** you climb as you read.
 
-A personal fork of CrossPoint Reader with a fantasy/tabletop visual theme, reading
-statistics, and themed loadscreens. Not affiliated with, endorsed by, or sponsored by
-Wizards of the Coast. "Dungeons & Dragons" and "D&D" are trademarks of Wizards of the
-Coast; this project does not use them. Bundled fonts ship under the SIL Open Font License.
+Everything the upstream reader does still works. This edition adds a coat of themed paint and a reading-stats
+layer on top.
 
-Upstream: https://github.com/crosspoint-reader/crosspoint-reader
+- **Base:** CrossPoint release `1.4.1` (firmware version reports as `1.4.1-adventurer`)
+- **Device:** Xteink [X4](https://www.xteink.com/products/xteink-x4) (ESP32-C3)
+- **Repo:** [SurprisedDuck/crosspoint-adventurer](https://github.com/SurprisedDuck/crosspoint-adventurer)
+- **Upstream:** https://github.com/crosspoint-reader/crosspoint-reader
 
-[![Fund contributors](https://img.shields.io/badge/%F0%9F%91%91_Fund_contributors-royalty.dev-BB953A?style=for-the-badge&labelColor=1a1a1a)](https://app.royalty.dev/crosspoint-reader/crosspoint-reader)
-
-CrossPoint is open-source e-reader firmware - community-built, fully hackable, free forever. It's maintained by a growing community of developers and readers who believe your device should do what you want - not what a manufacturer decided for you.
-
-**Now running on:** ESP32C3-based Xteink [X4](https://www.xteink.com/products/xteink-x4) and [X3](https://www.xteink.com/products/xteink-x3).
-
-![CrossPoint Reader running on Xteink device](./docs/images/cover.jpg)
-
-## What can CrossPoint do?
-
-- **Reader engine**: EPUB 2/3 rendering with embedded-style option, image handling, hyphenation, kerning, chapter navigation, footnotes, bookmarks, go-to-percent, auto page turn, orientation control, focus reading, KOReader progress sync and more. 
-
-- **Various formats**: native handling for `.epub`, `.xtc/.xtch`, `.txt`, and `.bmp`.
-
-- **Screenshots.**
-
-- **Custom fonts**: install your favorite fonts on the SD card.
-
-- **Tilt page turn (X3 only)**.
-
-- **Library workflow**: folder browser, hidden-file toggle, long-press delete, recent books, SD-cache management.
-
-- **Wireless workflows**:
-  
-  - File transfer web UI
-  - EPUB Optimizer
-  - Web settings UI/API (edit many device settings from browser)
-  - WebSocket fast uploads
-  - WebDAV handler
-  - AP mode (hotspot) and STA mode (join existing Wi-Fi), both with QR helpers
-  - Calibre wireless connect flow
-  - OPDS browser with saved servers (up to 8), search, pagination, and direct download
-  - OTA update checks and installs from GitHub releases
-
-- **Customization**: multiple themes (Classic, Lyra, Lyra Extended, RoundedRaff), sleep screen modes, front/side button remapping, status bar controls, power-button behavior, refresh cadence, and more.
-
-- **Localization**: 24 UI languages and counting. RTL support.
-
-### Coming soon:
-
-- Dictionary lookup — inline word lookup without leaving the reader.
-
-- More themes.
-
-- Much more! stay tuned.
+> Not affiliated with, endorsed by, or sponsored by Wizards of the Coast. "Dungeons & Dragons" and "D&D" are
+> trademarks of Wizards of the Coast; this project does not use them. Not affiliated with Xteink or any device
+> manufacturer. Bundled fonts ship under the SIL Open Font License.
 
 ---
 
-## USB-locked devices (Xteink Unlocker)
+## What the Adventurer's Edition adds
 
-Some Xteink units purchased from third-party stores (e.g. AliExpress) ship with USB flashing locked from the factory.
-If your device is locked, you will need to use the **Xteink Unlocker** tool available at
-https://crosspointreader.com/#unlock-tool before you can flash CrossPoint.
+### Chronicle (reading statistics)
 
-**You do not need this tool if you bought your device directly from xteink.com.** Those units are not locked.
+A new **Chronicle** entry on the home menu (marked with a d20 icon) opens a stats screen showing:
 
-**Not sure if your device is locked?** Power it on, connect the USB-C cable, and try flashing via the web flasher first (see
-[Install firmware](#install-firmware) below). If the browser's serial device picker does not show your device, try a different
-USB port or browser before assuming the device is locked. Only reach for the unlocker if the device still doesn't appear.
+- **Rank**: your current Reader Rank, in the large display font
+- **Time read**: cumulative reading time
+- **Pages read**: cumulative pages turned
+- **Tomes finished**: books completed
+- **This session**: time read since the device last woke
 
-> ### ⚠️ WARNING: READ THIS BEFORE USING THE UNLOCKER ⚠️
-> 
-> **The only officially supported firmwares in the unlock tool are CrossPoint and CrossInk.**
-> 
-> Flashing any other firmware on a USB-locked device may **permanently brick the device** or leave it **permanently
-> stuck on that firmware with no recovery path**. Once USB flashing is re-locked, your only way back is via OTA, and if
-> the firmware you flashed doesn't support OTA, **there is no way out**.
-> 
-> **The Papyrix fork has removed OTA update support from its code.** If you flash Papyrix onto a
-> USB-locked unit, you will have **zero update or recovery path** and will be stuck on it forever. **Do not flash
-> Papyrix (or any other unsupported firmware) on a locked device.**
+Reading is tracked across the EPUB, TXT, and XTC readers. Totals persist to `/.crosspoint/reading_stats.json`
+on the SD card and survive reboots; the "this session" figure resets each time the device wakes.
+
+### Reader Rank
+
+Time and pages read earn you a rank, climbing through eight tiers:
+
+**Squire → Scout → Adventurer → Veteran → Hero → Champion → Grandmaster → Legend**
+
+Your current rank is shown on the Chronicle screen and on the boot emblem.
+
+### Adventurer theme (default)
+
+A parchment-styled UI theme, enabled by default (switchable under **Settings › Display › UI Theme**):
+
+- Parchment screen frame with an ornate header rule and popup frame
+- A d20 die icon on the Chronicle menu entry
+- Segmented "hit-point bar" battery indicator
+- Carved double-underline on tabs and framed keycaps on the on-screen keyboard
+- Corner flourishes on the home-menu tiles, a proclamation-scroll icon, and an interlocked-rings sleep motif
+
+Lists render in the Classic style under this theme (the list renderer is intentionally left un-restyled for
+stability). You can switch back to Classic, Lyra, or the other upstream themes at any time.
+
+### MedievalSharp display font + themed loadscreens
+
+- A bundled **MedievalSharp** display font (18 / 28 pt) used for titles, ranks, and loadscreens.
+- **Boot screen:** the Adventurer emblem plus a random flavor line ("Rolling for initiative...", "Unfurling
+  the map...", "Sharpening the quill...", "Lighting the lantern...", "Gathering the party...").
+- **Sleep screen:** the emblem with a MedievalSharp title.
+
+### X4-specific behavior (by design)
+
+The X4 has no dedicated real-time clock, so it has no reliable wall clock across sleep. Two consequences:
+
+- Reading time is measured from the device's monotonic (`millis`) session timer, not a calendar clock.
+- There is **no reading streak** feature (a day-over-day streak needs a real calendar date, which the X4 can't
+  keep reliably). The X3's DS3231 RTC could support one; this edition targets the X4 and omits it.
+- **TXT books do not increment "Tomes finished"** (their end-of-book path has no clean once-only finish signal).
+  Reading time is still tracked for TXT. EPUB and XTC count toward tomes finished.
+
+---
+
+## Inherited from CrossPoint
+
+All of upstream's reader functionality is unchanged:
+
+- **Reader engine:** EPUB 2/3 rendering, image handling, hyphenation, kerning, chapter navigation, footnotes,
+  bookmarks, go-to-percent, auto page turn, orientation control, focus reading, KOReader progress sync.
+- **Formats:** `.epub`, `.xtc/.xtch`, `.txt`, `.bmp`.
+- **Library:** folder browser, hidden-file toggle, long-press delete, recent books, SD-cache management.
+- **Wireless:** file-transfer web UI, EPUB optimizer, web settings UI/API, WebSocket uploads, WebDAV, AP/STA
+  Wi-Fi with QR helpers, Calibre wireless connect, OPDS browser, OTA update checks.
+- **Custom fonts** from the SD card, screenshots, 24+ UI languages with RTL support.
+
+See the [User Guide](./USER_GUIDE.md) for the full feature reference.
+
+---
 
 ## Install firmware
 
-### Web installer (recommended)
+This is a personal fork, so there are no official Adventurer builds hosted on `crosspointreader.com`. You flash
+a `firmware.bin` that you build yourself (see [Development quick start](#development-quick-start)) or download
+from this repo's releases, if any are published.
 
-1. Connect your device to your computer via USB-C and wake/unlock the device
-2. Go to https://crosspointreader.com/#flash-tools, select device (X3 or X4), and choose an official CrossPoint release.
+### Web installer (custom .bin)
 
-### Web installer (specific version)
+1. Connect the X4 via USB-C and wake/unlock it.
+2. Go to https://crosspointreader.com/#flash-tools, select **X4**, click **Custom .bin**, and upload your
+   `firmware.bin`.
 
-1. Connect your device to your computer via USB-C and wake/unlock the device
-2. Download a `firmware.bin` from [Releases](https://github.com/crosspoint-reader/crosspoint-reader/releases), local build, or continuous integration artifact.
-3. Go to https://crosspointreader.com/#flash-tools, select device (X3 or X4), click "Custom .bin" and upload a `firmware.bin`.
-
-### Revert to Official Firmware
-
-To revert to the official firmware, you can also flash the latest official firmware using https://crosspointreader.com/#flash-tools.
-
-### Command line
-
-1. Install [`esptool`](https://github.com/espressif/esptool):
+### Command line (esptool)
 
 ```bash
 pip install esptool
-```
-
-2. Download `firmware.bin` from the [releases page](https://github.com/crosspoint-reader/crosspoint-reader/releases).
-3. Connect your device via USB-C.
-4. Find the device port. On Linux, run `dmesg` after connecting. On macOS:
-
-```bash
-log stream --predicate 'subsystem == "com.apple.iokit"' --info
-```
-
-5. Flash:
-
-```bash
 esptool.py --chip esp32c3 --port /dev/ttyACM0 --baud 921600 write_flash 0x10000 /path/to/firmware.bin
 ```
 
-Adjust `/dev/ttyACM0` to match your system.
+Adjust the port to match your system (macOS: something like `/dev/cu.usbmodem2101`; Linux: `dmesg` after plugging in).
 
-### Manual
+### Reverting to official firmware
 
-See [Development quick start](#development-quick-start) below.
+Flash the latest official CrossPoint build from https://crosspointreader.com/#flash-tools.
+
+### USB-locked devices (Xteink Unlocker)
+
+Some Xteink units bought from third-party stores (e.g. AliExpress) ship with USB flashing locked from the
+factory. Units bought directly from xteink.com are **not** locked. If yours is locked, use the **Xteink
+Unlocker** at https://crosspointreader.com/#unlock-tool before flashing.
+
+> ### ⚠️ WARNING: READ THIS BEFORE USING THE UNLOCKER ⚠️
+>
+> **The only officially supported firmwares in the unlock tool are CrossPoint and CrossInk.** This Adventurer
+> fork is built from CrossPoint and keeps OTA support, but the unlocker does not know about it. Flashing an
+> unsupported firmware on a USB-locked device can **permanently brick it** or leave it stuck with no recovery
+> path once USB flashing re-locks. Do not flash any firmware that lacks OTA on a locked device.
+
+Not sure if your device is locked? Try the web flasher first. If the browser's serial device picker never shows
+the device, try a different USB port or browser before assuming it is locked.
 
 ---
 
 ## Custom SD-card fonts
 
-Convert your own TTF/OTF files into `.cpfont` files that load from the SD card. No firmware reflash is needed.
+Convert your own TTF/OTF files into `.cpfont` files that load from the SD card, no reflash required.
 
 1. Go to https://crosspointreader.com/fonts and open the "SD-card font builder" form.
 2. Upload up to four styles (regular, bold, italic, bold-italic), set the family name, point sizes, and Unicode range.
 3. Download the generated `.cpfont` files.
-4. Copy them to your SD card under `/fonts/YourFont/` (or `/.fonts/YourFont/` to hide the folder).
+4. Copy them to the SD card under `/fonts/YourFont/` (or `/.fonts/YourFont/` to hide the folder).
 5. Select the font on the device from the font settings.
-
-Conversion runs the firmware repo's `lib/EpdFont/scripts/fontconvert_sdcard.py` script unmodified, so output matches a local host build.
 
 ---
 
 ## Documentation
 
 - [User Guide](./USER_GUIDE.md)
-- [Web server usage](./docs/webserver.md)
-- [Web server endpoints](./docs/webserver-endpoints.md)
-- [Project scope](./SCOPE.md)
-- [Contributing docs](./docs/contributing/README.md)
+- [Adventurer's Edition handoff & compile checklist](./docs/superpowers/HANDOFF-adventurer-edition.md)
+- [Design spec](./docs/superpowers/specs/2026-06-30-adventurer-edition-design.md)
+- [Web server usage](./docs/webserver.md) · [endpoints](./docs/webserver-endpoints.md)
+- [Project scope](./SCOPE.md) · [Contributing docs](./docs/contributing/README.md)
 
 ---
 
@@ -164,8 +166,8 @@ Conversion runs the firmware repo's `lib/EpdFont/scripts/fontconvert_sdcard.py` 
 ### Setup
 
 ```bash
-git clone --recursive https://github.com/crosspoint-reader/crosspoint-reader
-cd crosspoint-reader
+git clone --recursive https://github.com/SurprisedDuck/crosspoint-adventurer
+cd crosspoint-adventurer
 
 # if cloned without --recursive:
 git submodule update --init --recursive
@@ -174,7 +176,25 @@ git submodule update --init --recursive
 ### Build / flash / monitor
 
 ```bash
-pio run --target upload
+pio run                  # build the X4 dev firmware (env: default)
+pio run -t upload        # build and flash
+```
+
+The i18n string tables (including this edition's rank/flavor/stat strings) are generated from the YAML files in
+`lib/I18n/translations/` during the build. If you ever see a `STR_RANK_0 is not a member of StrId` error, force
+a regeneration:
+
+```bash
+python scripts/gen_i18n.py lib/I18n/translations lib/I18n/
+```
+
+### Host unit tests
+
+The reading-stats logic (rank thresholds, dwell cap/wrap, accumulation and eviction) has host-side gtest coverage:
+
+```bash
+pio run -t unit-tests
+# suites: ReaderRank.*, DwellHelper.*, StatsModel.*
 ```
 
 ### Contributor pre-PR checks
@@ -187,95 +207,42 @@ pio run -e default
 
 ### Debugging
 
-After flashing the new features, it’s recommended to capture detailed logs from the serial port.
-
-First, make sure all required Python packages are installed:
-
-```python
+```bash
 python3 -m pip install pyserial colorama matplotlib
+python3 scripts/debugging_monitor.py            # Linux
+python3 scripts/debugging_monitor.py /dev/cu.usbmodem2101   # macOS
 ```
-
-After that run the script:
-
-```sh
-# For Linux
-# This was tested on Debian and should work on most Linux systems.
-python3 scripts/debugging_monitor.py
-
-# For macOS
-python3 scripts/debugging_monitor.py /dev/cu.usbmodem2101
-```
-
-Minor adjustments may be required for Windows.
 
 ---
 
 ## Internals
 
-CrossPoint Reader is pretty aggressive about caching data down to the SD card to minimise RAM usage. The ESP32-C3 only has ~380KB of usable RAM, so we have to be careful. A lot of the decisions made in the design of the firmware were based on this constraint.
+CrossPoint is aggressive about caching to the SD card to spare the ESP32-C3's ~380KB of RAM. Most design
+decisions follow from that constraint.
 
-### Data caching
-
-The first time chapters of a book are loaded, they are cached to the SD card. Subsequent loads are served from the
-cache. This cache directory exists at `.crosspoint` on the SD card. The structure is as follows:
+Book data (parsed metadata and pre-rendered layout sections) is cached under `.crosspoint/` on the SD card, one
+directory per book keyed by content hash. This edition adds one file to that directory tree:
 
 ```text
 .crosspoint/
-├── epub_<hash>/         # one directory per book, named by content hash
-│   ├── progress.bin     # reading position (chapter, page, etc.)
-│   ├── cover.bmp        # generated cover image
-│   ├── book.bin         # metadata: title, author, spine, TOC
-│   ├── css_rules.cache  # parsed CSS rule cache
-│   ├── img_*            # rendered image cache files
-│   └── sections/        # per-chapter layout cache
-│       ├── 0.bin
-│       ├── 1.bin
-│       └── ...
+├── epub_<hash>/         # one directory per book (metadata, cover, layout sections)
 ├── settings.json        # device settings
 ├── state.json           # resume/runtime state
-└── recent.json          # recent books list
+├── recent.json          # recent books list
+└── reading_stats.json   # Adventurer's Edition: cumulative time, pages, tomes finished
 ```
 
-Removing `/.crosspoint` clears all cached metadata and forces a full regeneration on next open. Book deletes, overwrites, and moves done through the firmware or web UI clear or re-key matching caches; manual SD-card edits may leave stale cache directories behind.
-
-For more details on the internal file structures, see the [file formats document](./docs/file-formats.md).
+Deleting `/.crosspoint` clears all cached metadata (and your Chronicle totals) and forces a full regeneration
+on next open. For the on-disk formats, see [docs/file-formats.md](./docs/file-formats.md).
 
 ---
 
 ## Contributing
 
-Contributions are welcome. If you're new to the codebase, start with the [contributing docs](./docs/contributing/README.md). For things to work on, check the [ideas discussion board](https://github.com/crosspoint-reader/crosspoint-reader/discussions/categories/ideas) — leave a comment before starting so we don't duplicate effort.
+This is a personal fork maintained for fun. For upstream contributions, the reading-experience roadmap, and
+governance, work with the [upstream project](https://github.com/crosspoint-reader/crosspoint-reader) and its
+[contributing docs](./docs/contributing/README.md). Community expectations live in [GOVERNANCE.md](./GOVERNANCE.md);
+project scope is in [SCOPE.md](./SCOPE.md).
 
-Everyone here is a volunteer, so please be respectful and patient. For governance and community expectations, see [GOVERNANCE.md](./GOVERNANCE.md).
-
----
-
-## Community forks
-
-One of the best things about open source is that anyone can take the code in a different direction. If you need something outside CrossPoint's [scope](./SCOPE.md), check out the community forks:
-
-- [CrossInk](https://github.com/uxjulia/CrossInk) — Typography and reading tracking: Bionic Reading (bolds word stems to create fixation points), guide dots between words, improved paragraph indents, and replaces the default fonts with ChareInk/Lexend/Bitter.
-
-- [papyrix-reader](https://github.com/bigbag/papyrix-reader) — Adds FB2 and MD format support. Actively maintained with Arabic script support. Custom themes via SD card.
-
-- [crosspet](https://github.com/trilwu/crosspet) — A Vietnamese fork that adds a Tamagotchi-style virtual chicken that grows based on your reading milestones (pages read, streaks, care). Also: Flashcards, Weather, Pomodoro timer, and mini-games.
-
-- [crosspoint-reader-cjk](https://github.com/aBER0724/crosspoint-reader-cjk) — Purpose-built for Chinese, Japanese, and Korean reading.
-
-- [inx](https://github.com/obijuankenobiii/inx) — Completely reimagines the user interface with tabbed navigation.
-
-- ~~[PlusPoint](https://github.com/ngxson/pluspoint-reader) — custom JS apps support.~~ (Unmaintained)
-
-- [crosspoint-reader-papers3](https://github.com/juicecultus/crosspoint-reader-papers3) — Crosspoint port for M5Stack Paper S3. 
-
-- [t5s3-reader](https://github.com/ShallowGreen123/t5s3-reader) — Crosspoint port for LilyGo T5 ePaper S3 / T5S3 4.7-inch e-paper device.
-
-**Note:** Many of these features will make their way into CrossPoint over time. We maintain a slower pace to ensure rock-solid stability and squash bugs before they reach your device.
-
-Want to build your own device? Be sure to check out the [de-link](https://github.com/iandchasse/de-link) project.
-
----
-
-CrossPoint Reader is **not affiliated with Xteink or any device manufacturer**.
-
-Huge shoutout to [diy-esp32-epub-reader](https://github.com/atomic14/diy-esp32-epub-reader), which inspired this project.
+Huge shoutout to CrossPoint Reader and to [diy-esp32-epub-reader](https://github.com/atomic14/diy-esp32-epub-reader),
+which inspired the upstream project.

@@ -117,11 +117,11 @@ void AdventurerTheme::drawHeader(const GfxRenderer& renderer, Rect rect, const c
   const int ruleY = rect.y + rect.height - 6;
   const int left = rect.x + AdventurerMetrics::values.contentSidePadding;
   const int right = rect.x + rect.width - AdventurerMetrics::values.contentSidePadding - 1;
-  renderer.drawLine(left, ruleY, right, ruleY, 2, true);     // thick primary rule
-  renderer.drawLine(left, ruleY + 4, right, ruleY + 4, true);  // thin secondary rule
+  renderer.drawLine(left, ruleY, right, ruleY, 2, true);       // thick primary rule
+  renderer.drawLine(left, ruleY + 7, right, ruleY + 7, true);  // thin secondary rule (wider gap so both lines read distinctly)
   // Short vertical end ticks framing the rule
-  renderer.drawLine(left, ruleY - 3, left, ruleY + 7, true);
-  renderer.drawLine(right, ruleY - 3, right, ruleY + 7, true);
+  renderer.drawLine(left, ruleY - 3, left, ruleY + 10, true);
+  renderer.drawLine(right, ruleY - 3, right, ruleY + 10, true);
 
   // --- Subtitle (matches BaseTheme footer placement) ---
   if (subtitle) {
